@@ -1,4 +1,5 @@
 <script setup>
+import { WeatherType } from '@/constants/weather-config.js'
 import { eventBus } from '@/js/utils/event-bus.js'
 import { useGameState } from '@/stores/useGameState.js'
 import { storeToRefs } from 'pinia'
@@ -64,6 +65,19 @@ function toggleGuide() {
 // 显示新手指南
 function showGuideModal() {
   showGuide.value = true
+}
+
+function changeWeather(weatherType) {
+  eventBus.emit('weather:change', weatherType)
+  const weatherNames = {
+    [WeatherType.SUNNY]: '晴天',
+    [WeatherType.RAINY]: '雨天',
+    [WeatherType.SNOWY]: '雪天',
+  }
+  eventBus.emit('toast:add', {
+    message: language.value === 'zh' ? `🌤️ 已切换到${weatherNames[weatherType]}模式` : `🌤️ Switched to ${weatherType} mode`,
+    type: 'info',
+  })
 }
 </script>
 
@@ -146,6 +160,31 @@ function showGuideModal() {
             <div class="status-indicator status-online" />
             <span class="text-sm text-gray-400 uppercase tracking-wide">{{ $t('topbar.level') }} <span class="text-white">{{ cityLevel }}</span> • {{ $t('topbar.day') }} <span class="text-white">{{ gameDay }}</span> </span>
           </div>
+        </div>
+
+        <!-- 天气切换按钮 -->
+        <div class="flex space-x-1 mr-2">
+          <button
+            class="px-2 py-1 rounded bg-yellow-500/20 hover:bg-yellow-500/40 text-white text-sm font-medium transition"
+            title="晴天"
+            @click="changeWeather(WeatherType.SUNNY)"
+          >
+            ☀️
+          </button>
+          <button
+            class="px-2 py-1 rounded bg-blue-500/20 hover:bg-blue-500/40 text-white text-sm font-medium transition"
+            title="雨天"
+            @click="changeWeather(WeatherType.RAINY)"
+          >
+            🌧️
+          </button>
+          <button
+            class="px-2 py-1 rounded bg-blue-300/20 hover:bg-blue-300/40 text-white text-sm font-medium transition"
+            title="雪天"
+            @click="changeWeather(WeatherType.SNOWY)"
+          >
+            ❄️
+          </button>
         </div>
 
         <!-- 按钮区域 - 两列布局 -->

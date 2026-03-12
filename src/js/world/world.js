@@ -3,6 +3,7 @@ import Experience from '../experience.js'
 import Interactor from '../tools/interactor.js'
 import Environment from './environment.js'
 import SceneMetadata from './scene-metadata.js'
+import WeatherSystem from './weather-system.js'
 
 export default class World {
   constructor() {
@@ -21,6 +22,8 @@ export default class World {
 
       // 交互系统
       this.interactor = new Interactor(this.city.root)
+      // 天气系统
+      this.weatherSystem = new WeatherSystem()
     })
   }
 
@@ -31,6 +34,9 @@ export default class World {
     }
     if (this.interactor && this.interactor.update) {
       this.interactor.update()
+    }
+    if (this.weatherSystem && this.weatherSystem.update) {
+      this.weatherSystem.update()
     }
   }
 }
