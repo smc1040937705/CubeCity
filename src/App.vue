@@ -13,6 +13,7 @@ import RestorePrompt from './components/RestorePrompt.vue'
 import SelectedIndicator from './components/SelectedIndicator.vue'
 import ToastContainer from './components/ToastContainer.vue'
 import TopBar from './components/TopBar.vue'
+import WeatherControl from './components/WeatherControl.vue'
 
 const gameState = useGameState()
 
@@ -88,6 +89,7 @@ onUnmounted(() => {
       <ModeIndicator />
       <GameCanvas />
       <SelectedIndicator />
+      <WeatherControl />
     </template>
 
     <template #right>
