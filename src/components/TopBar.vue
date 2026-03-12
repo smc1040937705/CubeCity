@@ -8,10 +8,17 @@ import AudioManager from './AudioManager.vue'
 import GuideModal from './GuideModal.vue'
 
 const gameState = useGameState()
-const { credits, totalJobs, maxPopulation, territory, citySize, cityLevel, cityName, language, showMapOverview, gameDay, power, maxPower, musicEnabled, musicVolume, isPlayingMusic } = storeToRefs(gameState)
+const { credits, totalJobs, maxPopulation, territory, citySize, cityLevel, cityName, language, showMapOverview, gameDay, power, maxPower, musicEnabled, musicVolume, isPlayingMusic, currentWeather } = storeToRefs(gameState)
 
 // 音乐相关
 const showVolumeSlider = ref(false)
+
+// 天气选项配置
+const weatherOptions = [
+  { value: 'sunny', icon: '☀️', label: { zh: '晴天', en: 'Sunny' } },
+  { value: 'rainy', icon: '🌧️', label: { zh: '雨天', en: 'Rainy' } },
+  { value: 'snowy', icon: '❄️', label: { zh: '雪天', en: 'Snowy' } },
+]
 
 // 音乐控制方法
 function toggleMusic() {
@@ -21,6 +28,12 @@ function toggleMusic() {
 function handleVolumeChange(event) {
   const volume = Number.parseFloat(event.target.value)
   gameState.setMusicVolume(volume)
+}
+
+// 天气切换方法
+function changeWeather(weather) {
+  gameState.setWeather(weather)
+  eventBus.emit('weather:change', weather)
 }
 
 // 警告状态
@@ -201,8 +214,25 @@ function showGuideModal() {
             </div>
           </div>
 
+          <!-- 天气切换按钮 -->
+          <div class="flex items-center space-x-1 col-span-2">
+            <button
+              v-for="option in weatherOptions"
+              :key="option.value"
+              class="px-2 py-1 rounded text-sm font-bold shadow transition"
+              :class="currentWeather === option.value 
+                ? 'bg-industrial-accent text-white' 
+                : 'bg-gray-700 text-gray-300 hover:bg-gray-600'"
+              :title="language === 'zh' ? option.label.zh : option.label.en"
+              @click="changeWeather(option.value)"
+            >
+              {{ option.icon }}
+            </button>
+          </div>
+
+          <!-- 第三行 -->
           <button
-            class="px-3 col-span-2 py-1 rounded bg-industrial-accent text-white text-sm font-bold shadow hover:bg-industrial-accent/80 transition"
+            class="px-3 col-span-3 py-1 rounded bg-industrial-accent text-white text-sm font-bold shadow hover:bg-industrial-accent/80 transition"
             @click="toggleMapOverview"
           >
             {{ language === 'zh' ? (showMapOverview ? '🗺️ 隐藏' : '🗺️ 地图') : (showMapOverview ? '🗺️ Hide' : '🗺️ Map') }}

@@ -33,6 +33,9 @@ export const useGameState = defineStore('gameState', {
     musicVolume: 0.5,
     isPlayingMusic: false,
 
+    // 天气系统状态
+    currentWeather: 'sunny',
+
     // 稳定度系统（移除计时器相关状态）
     stability: 100,
     stabilityChangeRate: 0,
@@ -315,6 +318,7 @@ export const useGameState = defineStore('gameState', {
       this.musicEnabled = false
       this.musicVolume = 0.5
       this.isPlayingMusic = false
+      this.currentWeather = 'sunny'
     },
 
     // 音乐系统相关方法
@@ -332,6 +336,11 @@ export const useGameState = defineStore('gameState', {
     },
     setMusicPlaying(playing) {
       this.isPlayingMusic = playing
+    },
+
+    // 天气系统相关方法
+    setWeather(weather) {
+      this.currentWeather = weather
     },
   },
   persist: true, // 启用持久化
