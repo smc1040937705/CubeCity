@@ -8,7 +8,7 @@ import AudioManager from './AudioManager.vue'
 import GuideModal from './GuideModal.vue'
 
 const gameState = useGameState()
-const { credits, totalJobs, maxPopulation, territory, citySize, cityLevel, cityName, language, showMapOverview, gameDay, power, maxPower, musicEnabled, musicVolume, isPlayingMusic } = storeToRefs(gameState)
+const { credits, totalJobs, maxPopulation, territory, citySize, cityLevel, cityName, language, showMapOverview, showBuildingLabels, gameDay, power, maxPower, musicEnabled, musicVolume, isPlayingMusic } = storeToRefs(gameState)
 
 // 音乐相关
 const showVolumeSlider = ref(false)
@@ -64,6 +64,13 @@ function toggleGuide() {
 // 显示新手指南
 function showGuideModal() {
   showGuide.value = true
+}
+
+// 切换标识牌显示
+function toggleBuildingLabels() {
+  gameState.toggleBuildingLabels()
+  // 触发事件通知 3D 场景更新
+  eventBus.emit('labels:toggle', showBuildingLabels.value)
 }
 </script>
 
@@ -206,6 +213,16 @@ function showGuideModal() {
             @click="toggleMapOverview"
           >
             {{ language === 'zh' ? (showMapOverview ? '🗺️ 隐藏' : '🗺️ 地图') : (showMapOverview ? '🗺️ Hide' : '🗺️ Map') }}
+          </button>
+
+          <!-- 第三行 - 标识牌开关 -->
+          <button
+            class="px-3 col-span-3 py-1 rounded text-white text-sm font-bold shadow transition"
+            :class="showBuildingLabels ? 'bg-industrial-green hover:bg-industrial-green/80' : 'bg-gray-600 hover:bg-gray-500'"
+            :title="language === 'zh' ? '切换建筑标识牌显示' : 'Toggle building labels'"
+            @click="toggleBuildingLabels"
+          >
+            {{ showBuildingLabels ? (language === 'zh' ? '🏷️ 标签开' : '🏷️ Labels On') : (language === 'zh' ? '🏷️ 标签关' : '🏷️ Labels Off') }}
           </button>
         </div>
       </div>

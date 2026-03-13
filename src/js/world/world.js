@@ -1,5 +1,7 @@
+import { useGameState } from '@/stores/useGameState.js'
 import City from '../components/tiles/city.js'
 import Experience from '../experience.js'
+import { eventBus } from '../utils/event-bus.js'
 import Interactor from '../tools/interactor.js'
 import Environment from './environment.js'
 import SceneMetadata from './scene-metadata.js'
@@ -12,6 +14,10 @@ export default class World {
 
     // 新增：场景元数据管理器
     this.experience.sceneMetadata = new SceneMetadata()
+
+    // 监听标识牌开关事件
+    this._setupLabelToggleListener()
+
     // Environment
     this.resources.on('ready', () => {
       // Setup
@@ -21,7 +27,31 @@ export default class World {
 
       // 交互系统
       this.interactor = new Interactor(this.city.root)
+
+      // 初始化标识牌显示状态
+      this._initLabelVisibility()
     })
+  }
+
+  /**
+   * 设置标识牌开关事件监听
+   */
+  _setupLabelToggleListener() {
+    eventBus.on('labels:toggle', (visible) => {
+      if (this.city) {
+        this.city.setAllLabelsVisible(visible)
+      }
+    })
+  }
+
+  /**
+   * 初始化标识牌可见性
+   */
+  _initLabelVisibility() {
+    const gameState = useGameState()
+    if (this.city && gameState.showBuildingLabels !== undefined) {
+      this.city.setAllLabelsVisible(gameState.showBuildingLabels)
+    }
   }
 
   update() {

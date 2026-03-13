@@ -4,6 +4,7 @@ import Experience from '../../experience.js'
 import { checkStatusCondition, getBuildingStatusEffects } from '../../utils/building-interaction-utils.js'
 import { BuffEffects } from '../effects.js'
 import SimObject from './sim-object.js'
+import BuildingLabel from '../building-label.js'
 
 // 状态分类配置
 const STATUS_CATEGORIES = {
@@ -49,7 +50,12 @@ export default class Building extends SimObject {
     this.currentStatusInstance = null // 当前显示的状态实例
     this.isTransitioning = false // 是否正在切换中
 
+    // 悬浮标识牌
+    this.label = null
+    this.labelOffsetY = 1.5 // 标识牌在建筑上方的偏移量
+
     this.initModel()
+    this.initLabel()
   }
 
   // 初始化建筑模型
@@ -75,6 +81,89 @@ export default class Building extends SimObject {
       mesh.position.set(0, 0.4, 0)
       this.setMesh(mesh)
     }
+  }
+
+  /**
+   * 初始化悬浮标识牌
+   */
+  initLabel() {
+    // 获取建筑数据
+    const buildingData = BUILDING_DATA[this.type]
+    const levelData = this.levelData || buildingData?.levels?.[this.level] || {}
+
+    // 获取建筑名称
+    const name = buildingData?.name?.zh || buildingData?.name?.en || this.type
+
+    // 获取金币产出速率
+    const coinRate = levelData?.coinOutput || 0
+
+    // 获取居民容量
+    const maxPopulation = levelData?.maxPopulation || 0
+    const population = levelData?.population || 0
+
+    // 创建标识牌
+    this.label = new BuildingLabel({
+      name,
+      level: this.level,
+      coinRate,
+      population,
+      maxPopulation,
+      status: this.getCurrentStatus(),
+      offsetY: this.labelOffsetY,
+    })
+
+    // 将标识牌添加到建筑 mesh 上
+    if (this.mesh) {
+      this.label.addTo(this.mesh)
+      // 设置标识牌位置（建筑顶部）
+      this.updateLabelPosition()
+    }
+  }
+
+  /**
+   * 获取当前状态
+   */
+  getCurrentStatus() {
+    if (this.activeDebuffs.length > 0) {
+      const debuff = this.activeDebuffs[0]
+      if (debuff.statusType === 'MISSING_POWER') return 'no-power'
+      if (debuff.statusType === 'MISSING_ROAD') return 'no-road'
+      if (debuff.statusType === 'OVER_POPULATION') return 'crowded'
+      return 'sad'
+    }
+    if (this.activeBuffs.length > 0) {
+      const buff = this.activeBuffs[0]
+      if (buff.statusType === 'UPGRADE') return 'upgrade'
+      return 'normal'
+    }
+    return null
+  }
+
+  /**
+   * 更新标识牌位置
+   */
+  updateLabelPosition() {
+    if (this.label && this.mesh) {
+      // 计算建筑高度（估算）
+      const box = new THREE.Box3().setFromObject(this.mesh)
+      const height = box.max.y - box.min.y
+      // 设置标识牌位置在建筑顶部
+      this.label.setPosition(new THREE.Vector3(0, height * 0.8, 0))
+    }
+  }
+
+  /**
+   * 更新标识牌数据
+   */
+  updateLabel() {
+    if (!this.label) return
+
+    const buildingData = BUILDING_DATA[this.type]
+    const levelData = this.levelData || buildingData?.levels?.[this.level] || {}
+
+    this.label.update({
+      status: this.getCurrentStatus(),
+    })
   }
 
   // 可被子类重写：升级、产出等
@@ -129,6 +218,9 @@ export default class Building extends SimObject {
 
       // 重新启动轮循显示
       this.restartStatusRotation()
+
+      // 更新标识牌状态
+      this.updateLabel()
     }
     this.updateActiveEffect()
   }
@@ -360,9 +452,34 @@ export default class Building extends SimObject {
    */
   destroy() {
     this.cleanupBillboards()
+    // 销毁标识牌
+    if (this.label) {
+      this.label.destroy()
+      this.label = null
+    }
     // 调用父类销毁方法（如果有的话）
     if (super.destroy) {
       super.destroy()
+    }
+  }
+
+  /**
+   * 设置标识牌悬停状态
+   * @param {boolean} hovered - 是否悬停
+   */
+  setLabelHovered(hovered) {
+    if (this.label) {
+      this.label.setHovered(hovered)
+    }
+  }
+
+  /**
+   * 设置标识牌全局可见性
+   * @param {boolean} visible - 是否可见
+   */
+  setLabelVisible(visible) {
+    if (this.label) {
+      this.label.setGlobalVisible(visible)
     }
   }
 

@@ -31,6 +31,7 @@ export default class Tile extends SimObject {
     this.direction = direction // 建筑朝向，单位为度
     this.level = level // 建筑等级
     this.buildingInstance = null
+    this.isHovered = false // 是否悬停
 
     // ========== 创建 grass mesh ==========
     const grassResource = resources.items.grass ? resources.items.grass : null
@@ -94,8 +95,34 @@ export default class Tile extends SimObject {
   // 移除原有建筑实例
   removeBuilding() {
     if (this.buildingInstance) {
+      // 销毁建筑实例（包括标识牌）
+      if (this.buildingInstance.destroy) {
+        this.buildingInstance.destroy()
+      }
       this.grassMesh.remove(this.buildingInstance)
       this.buildingInstance = null
+    }
+  }
+
+  /**
+   * 设置悬停状态
+   * @param {boolean} hovered - 是否悬停
+   */
+  setHovered(hovered) {
+    this.isHovered = hovered
+    // 设置建筑标识牌的悬停状态
+    if (this.buildingInstance && this.buildingInstance.setLabelHovered) {
+      this.buildingInstance.setLabelHovered(hovered)
+    }
+  }
+
+  /**
+   * 设置建筑标识牌全局可见性
+   * @param {boolean} visible - 是否可见
+   */
+  setLabelVisible(visible) {
+    if (this.buildingInstance && this.buildingInstance.setLabelVisible) {
+      this.buildingInstance.setLabelVisible(visible)
     }
   }
 

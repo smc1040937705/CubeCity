@@ -222,13 +222,17 @@ export default class Interactor {
         mode = 'build-invalid'
     }
 
-    // 移除旧焦点的悬停高亮
-    if (this.focused && (!this.selected || this.focused !== this.selected || !PERSISTENT_HIGHLIGHT_MODES.includes(mode)))
+    // 移除旧焦点的悬停高亮和标识牌悬停效果
+    if (this.focused && (!this.selected || this.focused !== this.selected || !PERSISTENT_HIGHLIGHT_MODES.includes(mode))) {
       this.focused.setFocused(false, mode)
+      this.focused.setHovered(false)
+    }
 
-    // 为新焦点添加悬停高亮
-    if (newFocusedTile && (!this.selected || newFocusedTile !== this.selected || !PERSISTENT_HIGHLIGHT_MODES.includes(mode)))
+    // 为新焦点添加悬停高亮和标识牌悬停效果
+    if (newFocusedTile && (!this.selected || newFocusedTile !== this.selected || !PERSISTENT_HIGHLIGHT_MODES.includes(mode))) {
       newFocusedTile.setFocused(true, mode)
+      newFocusedTile.setHovered(true)
+    }
 
     this.focused = newFocusedTile
   }

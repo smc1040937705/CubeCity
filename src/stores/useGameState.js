@@ -33,6 +33,9 @@ export const useGameState = defineStore('gameState', {
     musicVolume: 0.5,
     isPlayingMusic: false,
 
+    // 标识牌显示开关
+    showBuildingLabels: true,
+
     // 稳定度系统（移除计时器相关状态）
     stability: 100,
     stabilityChangeRate: 0,
@@ -279,6 +282,12 @@ export const useGameState = defineStore('gameState', {
     setShowMapOverview(val) {
       this.showMapOverview = val
     },
+    setShowBuildingLabels(val) {
+      this.showBuildingLabels = val
+    },
+    toggleBuildingLabels() {
+      this.showBuildingLabels = !this.showBuildingLabels
+    },
     /**
      * 进入下一天，更新金币和稳定度
      */
@@ -315,6 +324,7 @@ export const useGameState = defineStore('gameState', {
       this.musicEnabled = false
       this.musicVolume = 0.5
       this.isPlayingMusic = false
+      this.showBuildingLabels = true
     },
 
     // 音乐系统相关方法

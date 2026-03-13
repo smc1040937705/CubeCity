@@ -27,6 +27,9 @@ export default class City {
       color: '#8ec07c',
     }
 
+    // 标识牌全局开关
+    this.labelsVisible = true
+
     // 初始化地皮
     this.initTiles()
 
@@ -113,6 +116,26 @@ export default class City {
         tile.update()
       }
     }
+  }
+
+  /**
+   * 设置所有建筑标识牌的可见性
+   * @param {boolean} visible - 是否可见
+   */
+  setAllLabelsVisible(visible) {
+    this.labelsVisible = visible
+    for (const row of this.meshes) {
+      for (const tile of row) {
+        tile.setLabelVisible(visible)
+      }
+    }
+  }
+
+  /**
+   * 切换标识牌显示状态
+   */
+  toggleLabels() {
+    this.setAllLabelsVisible(!this.labelsVisible)
   }
 
   getTile(x, y) {
