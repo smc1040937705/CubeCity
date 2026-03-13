@@ -65,6 +65,16 @@ function toggleGuide() {
 function showGuideModal() {
   showGuide.value = true
 }
+
+// 建筑标识牌显示控制
+const showBuildingLabels = ref(true)
+
+function toggleBuildingLabels() {
+  showBuildingLabels.value = !showBuildingLabels.value
+  if (window.BuildingLabel) {
+    window.BuildingLabel.setGlobalVisible(showBuildingLabels.value)
+  }
+}
 </script>
 
 <template>
@@ -206,6 +216,23 @@ function showGuideModal() {
             @click="toggleMapOverview"
           >
             {{ language === 'zh' ? (showMapOverview ? '🗺️ 隐藏' : '🗺️ 地图') : (showMapOverview ? '🗺️ Hide' : '🗺️ Map') }}
+          </button>
+
+          <!-- 第三行：建筑标识牌开关 -->
+          <button
+            class="w-full px-2 py-1 rounded text-white text-sm font-bold shadow transition"
+            :class="showBuildingLabels ? 'bg-purple-600 hover:bg-purple-500' : 'bg-gray-600 hover:bg-gray-500'"
+            :title="showBuildingLabels ? $t('topbar.hideLabels') : $t('topbar.showLabels')"
+            @click="toggleBuildingLabels"
+          >
+            🏷️
+          </button>
+
+          <button
+            class="px-3 col-span-2 py-1 rounded bg-gray-700 text-white text-sm font-bold shadow hover:bg-gray-600 transition"
+            @click="toggleBuildingLabels"
+          >
+            {{ showBuildingLabels ? (language === 'zh' ? '隐藏标识' : 'Hide Labels') : (language === 'zh' ? '显示标识' : 'Show Labels') }}
           </button>
         </div>
       </div>

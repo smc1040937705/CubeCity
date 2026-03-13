@@ -2,6 +2,7 @@ import { BUILDING_DATA } from '@/constants/constants.js'
 import * as THREE from 'three'
 import Experience from '../../experience.js'
 import { checkStatusCondition, getBuildingStatusEffects } from '../../utils/building-interaction-utils.js'
+import BuildingLabel from '../building-label.js'
 import { BuffEffects } from '../effects.js'
 import SimObject from './sim-object.js'
 
@@ -49,6 +50,8 @@ export default class Building extends SimObject {
     this.currentStatusInstance = null // 当前显示的状态实例
     this.isTransitioning = false // 是否正在切换中
 
+    this.label = null
+
     this.initModel()
   }
 
@@ -75,10 +78,31 @@ export default class Building extends SimObject {
       mesh.position.set(0, 0.4, 0)
       this.setMesh(mesh)
     }
+
+    this.initLabel()
+  }
+
+  initLabel() {
+    if (!this.mesh)
+      return
+
+    this.label = new BuildingLabel(this)
+    this.mesh.add(this.label.sprite)
+  }
+
+  setFocused(value, mode = 'select') {
+    super.setFocused(value, mode)
+    if (this.label) {
+      this.label.setHover(value)
+    }
   }
 
   // 可被子类重写：升级、产出等
   update() {
+    if (this.label) {
+      this.label.update()
+    }
+
     // 如果没有状态配置，则什么也不做
     if (!this.statusConfig || this.statusConfig.length === 0) {
       return
@@ -359,6 +383,11 @@ export default class Building extends SimObject {
    * 组件销毁时的清理
    */
   destroy() {
+    if (this.label) {
+      this.label.dispose()
+      this.label = null
+    }
+
     this.cleanupBillboards()
     // 调用父类销毁方法（如果有的话）
     if (super.destroy) {
