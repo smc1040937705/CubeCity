@@ -91,9 +91,11 @@ export default class Tile extends SimObject {
     }
   }
 
-  // 移除原有建筑实例
   removeBuilding() {
     if (this.buildingInstance) {
+      if (this.buildingInstance.destroy) {
+        this.buildingInstance.destroy()
+      }
       this.grassMesh.remove(this.buildingInstance)
       this.buildingInstance = null
     }

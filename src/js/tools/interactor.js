@@ -208,12 +208,22 @@ export default class Interactor {
    * 更新悬停对象的焦点和高亮
    */
   _updateFocus(newFocusedTile) {
-    // 如果焦点没变，则不执行任何操作
     if (this.focused === newFocusedTile)
       return
 
+    const prevBuilding = this.focused?.buildingInstance
+    const newBuilding = newFocusedTile?.buildingInstance
+
+    if (prevBuilding !== newBuilding) {
+      if (prevBuilding) {
+        eventBus.emit('building:hover-end', prevBuilding)
+      }
+      if (newBuilding) {
+        eventBus.emit('building:hover', newBuilding)
+      }
+    }
+
     let mode = this.gameState.currentMode
-    // 建造模式下，对不可建造地块应用特殊高亮
     if (mode === MODES.BUILD && newFocusedTile) {
       const { x, y } = newFocusedTile
       const buildingType = this.gameState.selectedBuilding?.type
@@ -222,11 +232,9 @@ export default class Interactor {
         mode = 'build-invalid'
     }
 
-    // 移除旧焦点的悬停高亮
     if (this.focused && (!this.selected || this.focused !== this.selected || !PERSISTENT_HIGHLIGHT_MODES.includes(mode)))
       this.focused.setFocused(false, mode)
 
-    // 为新焦点添加悬停高亮
     if (newFocusedTile && (!this.selected || newFocusedTile !== this.selected || !PERSISTENT_HIGHLIGHT_MODES.includes(mode)))
       newFocusedTile.setFocused(true, mode)
 

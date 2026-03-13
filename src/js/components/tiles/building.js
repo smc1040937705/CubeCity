@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import Experience from '../../experience.js'
 import { checkStatusCondition, getBuildingStatusEffects } from '../../utils/building-interaction-utils.js'
 import { BuffEffects } from '../effects.js'
+import BuildingLabel from './building-label.js'
 import SimObject from './sim-object.js'
 
 // 状态分类配置
@@ -49,6 +50,9 @@ export default class Building extends SimObject {
     this.currentStatusInstance = null // 当前显示的状态实例
     this.isTransitioning = false // 是否正在切换中
 
+    this.label = null // 建筑标识牌
+    this.isLabelHovered = false // 标识牌是否被悬停
+
     this.initModel()
   }
 
@@ -68,12 +72,23 @@ export default class Building extends SimObject {
       this.setMesh(mesh)
     }
     else {
-      // 没有资源时，使用占位体
       const geometry = new THREE.BoxGeometry(0.8, 0.8, 0.8)
       const material = new THREE.MeshStandardMaterial({ color: '#bdae93' })
       const mesh = new THREE.Mesh(geometry, material)
       mesh.position.set(0, 0.4, 0)
       this.setMesh(mesh)
+    }
+
+    this._initLabel()
+  }
+
+  _initLabel() {
+    if (this.type === 'road')
+      return
+
+    this.label = new BuildingLabel(this)
+    if (this.mesh) {
+      this.label.attachToMesh(this.mesh)
     }
   }
 
@@ -131,6 +146,29 @@ export default class Building extends SimObject {
       this.restartStatusRotation()
     }
     this.updateActiveEffect()
+    this._updateLabel()
+  }
+
+  _updateLabel() {
+    if (this.label) {
+      this.label.update()
+    }
+  }
+
+  setLabelHovered(hovered) {
+    if (this.isLabelHovered === hovered)
+      return
+
+    this.isLabelHovered = hovered
+    if (this.label) {
+      this.label.setHovered(hovered)
+    }
+  }
+
+  setLabelVisible(visible) {
+    if (this.label) {
+      this.label.updateVisibility(visible)
+    }
   }
 
   /**
@@ -360,7 +398,10 @@ export default class Building extends SimObject {
    */
   destroy() {
     this.cleanupBillboards()
-    // 调用父类销毁方法（如果有的话）
+    if (this.label) {
+      this.label.dispose()
+      this.label = null
+    }
     if (super.destroy) {
       super.destroy()
     }

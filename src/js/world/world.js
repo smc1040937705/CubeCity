@@ -1,4 +1,5 @@
 import City from '../components/tiles/city.js'
+import buildingLabelManager from '../components/tiles/building-label-manager.js'
 import Experience from '../experience.js'
 import Interactor from '../tools/interactor.js'
 import Environment from './environment.js'
@@ -14,12 +15,11 @@ export default class World {
     this.experience.sceneMetadata = new SceneMetadata()
     // Environment
     this.resources.on('ready', () => {
-      // Setup
       this.environment = new Environment()
-      // 实例化城市地皮
       this.city = new City()
 
-      // 交互系统
+      buildingLabelManager.setCity(this.city)
+
       this.interactor = new Interactor(this.city.root)
     })
   }
